@@ -1056,6 +1056,7 @@ async def admin_list_sequences(
             {
                 "id": v.id,
                 "name": v.sequence_name,
+                "description": v.description,
                 "is_premium": v.is_premium,
                 "filename": v.filename,
                 "filepath": v.filepath,
@@ -1072,6 +1073,7 @@ async def admin_add_sequence_video(
     file: UploadFile = File(...),
     name: str = Form(...),
     section: str = Form(...),
+    description: str | None = Form(None),
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -1090,6 +1092,7 @@ async def admin_add_sequence_video(
             content=content,
             name=clean_name,
             section=section,
+            description=description,
         )
     except DuplicateSequenceError as e:
         raise HTTPException(
@@ -1106,6 +1109,7 @@ async def admin_add_sequence_video(
     return {
         "id": video.id,
         "name": video.sequence_name,
+        "description": video.description,
         "is_premium": video.is_premium,
         "video_url": sign_media_url(video.filepath),
     }
@@ -1296,13 +1300,14 @@ async def admin_update_sequence(
     video_id: int,
     name: str = Form(...),
     section: str = Form(...),
+    description: str | None = Form(None),
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Rename and/or move a sequence video between free/premium."""
     try:
         video = await video_service.update_sequence_video(
-            db, video_id=video_id, name=name, section=section
+            db, video_id=video_id, name=name, section=section, description=description
         )
     except DuplicateSequenceError as e:
         raise HTTPException(
@@ -1319,6 +1324,7 @@ async def admin_update_sequence(
         "ok": True,
         "id": video.id,
         "name": video.sequence_name,
+        "description": video.description,
         "is_premium": video.is_premium,
         "video_url": sign_media_url(video.filepath),
     }

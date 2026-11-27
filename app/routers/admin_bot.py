@@ -677,6 +677,7 @@ async def bot_add_sequence_video(
     file: UploadFile = File(...),
     name: str = Form(...),
     section: str = Form(...),
+    description: str | None = Form(None),
     _=Depends(require_bot_key),
     db: AsyncSession = Depends(get_db),
 ):
@@ -695,6 +696,7 @@ async def bot_add_sequence_video(
             content=content,
             name=clean_name,
             section=section,
+            description=description,
         )
     except DuplicateSequenceError as e:
         raise HTTPException(
@@ -711,6 +713,7 @@ async def bot_add_sequence_video(
     return {
         "id": video.id,
         "name": video.sequence_name,
+        "description": video.description,
         "is_premium": video.is_premium,
         "video_url": sign_media_url(video.filepath),
     }

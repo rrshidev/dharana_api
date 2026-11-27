@@ -182,6 +182,7 @@ class Video(Base):
     asana_id = Column(Integer, nullable=True)  # FK to asana if type=asana
     asana_name = Column(String(255), nullable=True)  # denormalized for quick lookup
     sequence_name = Column(String(255), nullable=True)  # for type=sequence
+    description = Column(Text, nullable=True)
     duration_seconds = Column(Integer, nullable=True)
     thumbnail_path = Column(String(500), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)

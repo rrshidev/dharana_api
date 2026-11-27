@@ -124,6 +124,13 @@ class VideoService:
             base = "video"
         return base + ext
 
+    @staticmethod
+    def _clean_description(description: str | None) -> str | None:
+        if description is None:
+            return None
+        clean = description.strip()
+        return clean or None
+
     async def add_sequence_video(
         self,
         db: AsyncSession,
@@ -132,6 +139,7 @@ class VideoService:
         content: bytes,
         name: str,
         section: str,
+        description: str | None = None,
     ) -> Video:
         """Save an uploaded sequence video to the shared catalog and DB.
 
@@ -180,6 +188,7 @@ class VideoService:
             video_type="sequence",
             is_premium=is_premium,
             sequence_name=name,
+            description=self._clean_description(description),
         )
         db.add(video)
         await db.commit()
@@ -282,6 +291,7 @@ class VideoService:
         video_id: int,
         name: str,
         section: str,
+        description: str | None = None,
     ) -> Video:
         """Rename and/or move an existing sequence video between free/premium."""
         if section not in ("free", "premium"):
@@ -327,6 +337,7 @@ class VideoService:
         video.filepath = filepath_rel
         video.sequence_name = clean_name
         video.is_premium = is_premium
+        video.description = self._clean_description(description)
         await db.commit()
         await db.refresh(video)
         logger.info(f"Updated sequence video #{video.id} -> '{clean_name}' ({section})")

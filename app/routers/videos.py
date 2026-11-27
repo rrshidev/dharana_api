@@ -65,6 +65,7 @@ async def list_sequences(
         result.append({
             "id": v.id,
             "name": v.sequence_name,
+            "description": v.description,
             "is_premium": v.is_premium,
             "accessible": accessible,
             "video_url": sign_media_url(v.filepath) if accessible else None,
@@ -90,6 +91,7 @@ async def get_sequence_video(
         return {
             "id": video.id,
             "name": video.sequence_name,
+            "description": video.description,
             "is_premium": True,
             "accessible": False,
             "video_url": None,
@@ -99,6 +101,7 @@ async def get_sequence_video(
     return {
         "id": video.id,
         "name": video.sequence_name,
+        "description": video.description,
         "is_premium": video.is_premium,
         "accessible": True,
         "video_url": sign_media_url(video.filepath),
