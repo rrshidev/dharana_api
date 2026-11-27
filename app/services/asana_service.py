@@ -219,7 +219,7 @@ class AsanaService:
         description = self._read_description(category_id, asana_name, lang)
 
         image_filename = None
-        for ext in (".jpg", ".jpeg", ".png"):
+        for ext in (".jpg", ".jpeg", ".png", ".webp"):
             path = os.path.join(self.catalog_dir, category_id, f"{asana_name}{ext}")
             if os.path.exists(path):
                 image_filename = f"{category_id}/{asana_name}{ext}"
@@ -377,7 +377,7 @@ class AsanaService:
 
     def _build_asana_summary(self, name: str, category_id: str) -> Dict:
         image_filename = None
-        for ext in (".jpg", ".png"):
+        for ext in (".jpg", ".jpeg", ".png", ".webp"):
             path = os.path.join(self.catalog_dir, category_id, f"{name}{ext}")
             if os.path.exists(path):
                 image_filename = f"{category_id}/{name}{ext}"
@@ -391,6 +391,7 @@ class AsanaService:
             "image_url": f"/api/v1/media/photos/{image_filename}" if image_filename else None,
             "difficulty": ASANA_DIFFICULTY.get(name, 1),
             "effects": ASANA_EFFECTS.get(name, []),
+            "description": self._read_description(category_id, name, None),
         }
 
     def _load_en_names(self) -> Dict:
@@ -503,12 +504,12 @@ class AsanaService:
         category_id = self._find_category(clean_name)
         if category_id is None:
             raise ValueError(f"Асана '{clean_name}' не найдена")
-        if ext.lower() not in (".jpg", ".jpeg", ".png"):
-            raise ValueError("Формат фото должен быть JPG или PNG")
+        if ext.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+            raise ValueError("Формат фото должен быть JPG, PNG или WebP")
         ext = ext.lower()
         cat_dir = os.path.join(self.catalog_dir, category_id)
         # Remove the previous photo if it had a different extension.
-        for old_ext in (".jpg", ".jpeg", ".png"):
+        for old_ext in (".jpg", ".jpeg", ".png", ".webp"):
             old_path = os.path.join(cat_dir, f"{clean_name}{old_ext}")
             if old_ext != ext and os.path.exists(old_path):
                 os.remove(old_path)
@@ -525,7 +526,7 @@ class AsanaService:
         if category_id is None:
             return None
         cat_dir = os.path.join(self.catalog_dir, category_id)
-        for ext in (".jpg", ".jpeg", ".png", ".txt"):
+        for ext in (".jpg", ".jpeg", ".png", ".webp", ".txt"):
             path = os.path.join(cat_dir, f"{clean_name}{ext}")
             if os.path.exists(path):
                 os.remove(path)

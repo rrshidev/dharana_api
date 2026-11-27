@@ -1133,6 +1133,7 @@ async def admin_list_asanas(
             "image_url": a["image_url"],
             "difficulty": a["difficulty"],
             "effects": a["effects"],
+            "description": a.get("description", ""),
             "has_video": a["name"] in video_names,
         })
     items.sort(key=lambda x: x["name"].lower())
