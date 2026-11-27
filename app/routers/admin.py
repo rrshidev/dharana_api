@@ -1202,6 +1202,26 @@ async def admin_upload_asana_photo(
     return {"ok": True, "image_url": f"/api/v1/media/photos/{sub_path}"}
 
 
+@router.post("/asanas/{name}/thumbnail")
+async def admin_upload_asana_thumbnail(
+    name: str,
+    file: UploadFile = File(...),
+    admin: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+):
+    """Upload/replace a PNG thumbnail for an asana (used in Telegram bot category lists)."""
+    content = await read_limited(file, 10)
+    if sniff_kind(content) != "png":
+        raise HTTPException(status_code=400, detail="Миниатюра должна быть в формате PNG")
+
+    try:
+        sub_path = asana_service.upload_asana_thumbnail(name=name, content=content)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return {"ok": True, "thumbnail_url": f"/api/v1/media/photos/{sub_path}"}
+
+
 @router.post("/asanas/{name}/video")
 async def admin_upload_asana_video(
     name: str,

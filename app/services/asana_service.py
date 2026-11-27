@@ -499,25 +499,48 @@ class AsanaService:
         self.refresh_catalog_cache()
 
     def upload_asana_photo(self, *, name: str, content: bytes, ext: str) -> str:
-        """Save/replace an asana photo; returns the media sub-path."""
+        """Save/replace an asana main photo; returns the media sub-path.
+
+        Main photo formats: .jpg/.jpeg/.webp. The .png file is reserved for the
+        Telegram-bot category thumbnail (upload_asana_thumbnail) and is preserved
+        when replacing the main photo.
+        """
         clean_name = self.validate_asana_name(name)
         category_id = self._find_category(clean_name)
         if category_id is None:
-            raise ValueError(f"Асана '{clean_name}' не найдена")
-        if ext.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
-            raise ValueError("Формат фото должен быть JPG, PNG или WebP")
+            raise ValueError(f"????? '{clean_name}' ?? ???????")
         ext = ext.lower()
+        if ext not in (".jpg", ".jpeg", ".webp", ".png"):
+            raise ValueError("?????? ???? ?????? ???? JPG, PNG ??? WebP")
         cat_dir = os.path.join(self.catalog_dir, category_id)
-        # Remove the previous photo if it had a different extension.
-        for old_ext in (".jpg", ".jpeg", ".png", ".webp"):
+        # Replace other main-photo formats; preserve .png thumbnail unless the
+        # uploaded file itself is .png.
+        for old_ext in (".jpg", ".jpeg", ".webp", ".png"):
             old_path = os.path.join(cat_dir, f"{clean_name}{old_ext}")
-            if old_ext != ext and os.path.exists(old_path):
+            if old_ext == ext:
+                continue
+            if old_ext == ".png" and ext != ".png":
+                continue
+            if os.path.exists(old_path):
                 os.remove(old_path)
         path = os.path.join(cat_dir, f"{clean_name}{ext}")
         with open(path, "wb") as f:
             f.write(content)
         self.refresh_catalog_cache()
         return f"{category_id}/{clean_name}{ext}"
+
+    def upload_asana_thumbnail(self, *, name: str, content: bytes) -> str:
+        """Save/replace an asana thumbnail (.png) for Telegram bot category lists."""
+        clean_name = self.validate_asana_name(name)
+        category_id = self._find_category(clean_name)
+        if category_id is None:
+            raise ValueError(f"Асана '{clean_name}' не найдена")
+        cat_dir = os.path.join(self.catalog_dir, category_id)
+        path = os.path.join(cat_dir, f"{clean_name}.png")
+        with open(path, "wb") as f:
+            f.write(content)
+        self.refresh_catalog_cache()
+        return f"{category_id}/{clean_name}.png"
 
     def delete_asana_files(self, *, name: str) -> Optional[str]:
         """Remove photo + description files (not the video). Returns category_id."""
