@@ -19,16 +19,16 @@ from app.services.asana_service import asana_service
 DIFFICULTY_MAX = {
     "beginner": 2,
     "intermediate": 3,
-    "advanced": 4,
+    "advanced": 5,
 }
 
 # Фокус → категории каталога (соответствует маппингу бота).
 FOCUS_CATEGORIES = {
     "back": ["sag+", "coup+"],
     "legs": ["coup+", "sit_lie+"],
-    "balance": ["stay+"],
+    "balance": ["stay+", "hand+"],
     "flexibility": ["sit_lie+", "sag+"],
-    "energy": ["coup+", "power+"],
+    "energy": ["coup+", "power+", "hand+"],
 }
 
 WARMUP_CATEGORIES = ["coup+", "sit_lie+"]
